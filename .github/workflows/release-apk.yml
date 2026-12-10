@@ -1,0 +1,47 @@
+name: Build & Release Luma vixing APK
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build Luma vixing APK
+        run: ./gradlew :app:assembleDebug
+
+      - name: Prepare Luma-vixing.apk asset
+        run: cp app/build/outputs/apk/debug/app-debug.apk Luma-vixing.apk
+
+      - name: Publish Release (Luma vixing)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: luma-vixing-v${{ github.run_number }}
+          name: Luma vixing
+          body: "Full Android APK build for Luma vixing (84 missions, 3D open world, 19 vehicles, 10 weapons)."
+          files: Luma-vixing.apk
+          make_latest: true
