@@ -1,0 +1,6 @@
+{
+  "name": "GTA - Luma8",
+  "description": "A complete GTA-style 3D open-city game built natively for Android with Kotlin, Jetpack Compose, and OpenGL ES 3.0.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

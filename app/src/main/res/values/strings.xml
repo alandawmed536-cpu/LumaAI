@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GTA - Luma8</string>
+    <string name="brand_title">LUMA VIXING</string>
+    <string name="brand_subtitle">LUMA V · v2.0 · OPEN WORLD</string>
+    <string name="action_story">STORY</string>
+    <string name="action_continue_story">CONTINUE STORY</string>
+    <string name="action_new_story">NEW STORY (REPLAY INTRO)</string>
+    <string name="action_freeroam">FREE ROAM</string>
+    <string name="action_settings">SETTINGS</string>
+    <string name="action_back_menu">BACK TO MENU</string>
+    <string name="action_skip">SKIP</string>
+    <string name="action_next">NEXT</string>
+    <string name="cd_joystick">Movement Joystick</string>
+    <string name="cd_jump">Jump</string>
+    <string name="cd_punch">Punch or Melee</string>
+    <string name="cd_shoot">Shoot</string>
+    <string name="cd_car">Enter or Exit Vehicle</string>
+    <string name="cd_interact">Interact</string>
+    <string name="cd_map">Open Full City Map</string>
+    <string name="cd_phone">Open Smartphone</string>
+    <string name="cd_weapon_wheel">Open Weapon Wheel</string>
+</resources>
