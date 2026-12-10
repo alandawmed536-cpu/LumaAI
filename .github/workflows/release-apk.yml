@@ -22,26 +22,49 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Android SDK (API 36)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK_ROOT" ] && [ -d "/usr/local/lib/android/sdk" ]; then
+            SDK_ROOT="/usr/local/lib/android/sdk"
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER=$(command -v sdkmanager || find "$SDK_ROOT" -name "sdkmanager" 2>/dev/null | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" || true
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        with:
+          gradle-version: "9.3.1"
 
       - name: Build Luma vixing APK
-        run: ./gradlew :app:assembleDebug
+        run: |
+          if [ -f "./gradlew" ] && [ -s "gradle/wrapper/gradle-wrapper.jar" ]; then
+            chmod +x gradlew
+            ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          else
+            gradle :app:assembleDebug --no-daemon --stacktrace
+          fi
 
-      - name: Prepare Luma-vixing.apk asset
+      - name: Package Luma-vixing.apk
         run: cp app/build/outputs/apk/debug/app-debug.apk Luma-vixing.apk
 
-      - name: Publish Release (Luma vixing)
-        uses: softprops/action-gh-release@v2
+      - name: Upload Luma-vixing.apk Artifact
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: luma-vixing-v${{ github.run_number }}
-          name: Luma vixing
-          body: "Full Android APK build for Luma vixing (84 missions, 3D open world, 19 vehicles, 10 weapons)."
-          files: Luma-vixing.apk
-          make_latest: true
+          name: Luma-vixing
+          path: Luma-vixing.apk
+
+      - name: Publish Release (Luma vixing)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="luma-vixing-v${{ github.run_number }}-${{ github.run_attempt }}"
+          gh release create "$TAG" Luma-vixing.apk \
+            --title "Luma vixing" \
+            --notes "Full Android APK build of Luma vixing (84 story missions, 3D open world, 19 vehicles, 10 weapons)." \
+            --latest
